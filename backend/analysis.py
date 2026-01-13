@@ -14,9 +14,9 @@ GEMINI_URL = os.getenv('GEMINI_URL', 'https://generativelanguage.googleapis.com/
 
 # Rate limiting configuration - Gemini API has strict limits
 REQUEST_DELAY = 15.0  # Minimum delay between requests in seconds (Gemini free tier: ~10 req/min)
-MAX_RETRIES = 10  # More retries for rate limit recovery
-BASE_BACKOFF = 30.0  # Start with longer backoff for rate limits
-MAX_BACKOFF = 300.0  # Allow up to 5 minutes backoff
+MAX_RETRIES = 3 # More retries for rate limit recovery
+BASE_BACKOFF = 15.0  # Start with longer backoff for rate limits
+MAX_BACKOFF = 100.0  # Allow up to 5 minutes backoff
 _last_request_time = 0
 
 
