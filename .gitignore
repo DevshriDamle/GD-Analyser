@@ -1,18 +1,18 @@
-# Virtual environments
+# Python virtual environment
 .venv/
 venv/
+
+# Vosk speech models (large files)
+models/vosk-model-small-en-us-0.15
+
+# Environment variables
+.env
 
 # Python cache
 __pycache__/
 *.pyc
 
-# Environment variables
-.env
-
-# Node (if React frontend)
+# Node
 node_modules/
 dist/
 build/
-
-# OS files
-.DS_Store
