@@ -5,11 +5,11 @@ import time
 import random
 from typing import List, Dict, Any
 from dotenv import load_dotenv
-load_dotenv()
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), '.env'))
 
 
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
-GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-2.0-flash')
+GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-1.5-flash')
 GEMINI_URL = os.getenv('GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent')
 
 # Rate limiting configuration - Gemini API has strict limits
@@ -84,60 +84,7 @@ def _rate_limit_wait():
 def call_gemini(prompt: str) -> Dict[str, Any]:
     print(f"🔍 GEMINI_API_KEY check: '{GEMINI_API_KEY}' (bool: {bool(GEMINI_API_KEY)})")
     if not GEMINI_API_KEY or GEMINI_API_KEY.strip() == '':
-        print("🔄 Using fallback analysis mode (no GEMINI_API_KEY configured)")
-        # Generate unique fallback data based on prompt content
-        import hashlib
-        prompt_hash = hashlib.md5(prompt.encode()).hexdigest()
-        hash_int = int(prompt_hash[:8], 16)
-
-        # Generate varied responses based on hash
-        base_scores = {
-            'relevance': (hash_int % 3) + 6,  # 6-8
-            'contribution': ((hash_int >> 2) % 3) + 5,  # 5-7
-            'clarity': ((hash_int >> 4) % 4) + 5,  # 5-8
-            'teamwork': ((hash_int >> 6) % 4) + 6,  # 6-9
-            'leadership': ((hash_int >> 8) % 3) + 4,  # 4-6
-            'domain_depth': ((hash_int >> 10) % 4) + 5  # 5-8
-        }
-
-        # Extract speaker info from prompt
-        import re
-        speaker_match = re.search(r'Speaker: ([^\n]+)', prompt.strip())
-        speaker_name = speaker_match.group(1).strip() if speaker_match else 'Unknown Speaker'
-        print(f"🔍 Extracted speaker name: '{speaker_name}' from prompt")
-
-        # Generate varied content based on hash
-        ideas = [
-            f"Proposed solution for {speaker_name}",
-            f"Strategic approach by {speaker_name}",
-            f"Alternative perspective from {speaker_name}"
-        ]
-
-        strengths = [
-            f"{speaker_name} demonstrated clear communication",
-            f"{speaker_name} showed collaborative approach",
-            f"{speaker_name} provided relevant insights"
-        ]
-
-        improvements = [
-            f"{speaker_name} could enhance leadership presence",
-            f"{speaker_name} should provide more examples",
-            f"{speaker_name} needs to be more assertive"
-        ]
-
-        return {
-            'topic': 'Sample Topic',
-            'speaker': speaker_name,
-            'speaking_time_sec': 30.0 + (hash_int % 60),
-            'scores': base_scores,
-            'ideas_proposed': ideas[:2 + (hash_int % 2)],
-            'examples_evidence': [f"{speaker_name} provided relevant examples"],
-            'strengths': strengths[:2 + (hash_int % 2)],
-            'improvements': improvements[:2 + (hash_int % 2)],
-            'action_items': [f"Practice scenarios for {speaker_name}"],
-            'hr_recommendation': f'Consider {speaker_name} for next round - shows good potential',
-            'summary': f'{speaker_name} demonstrates good communication skills with room for growth.'
-        }
+        raise Exception("GEMINI_API_KEY is not configured. Please set a valid Gemini API key in the environment variables.")
 
     url = GEMINI_URL.format(model=GEMINI_MODEL)
     headers = {'Content-Type': 'application/json'}
